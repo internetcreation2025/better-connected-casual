@@ -79,6 +79,16 @@ They're already on the live site.
 - `app/api/revalidate/route.ts` — live-sync webhook (purges the `bcc` cache tag).
 - `app/api/search/route.ts` — same-origin search proxy.
 
+**Error reporting.** Server crashes go to BOTH IC Developer (`error-reporter.mjs`, needs
+`ICD_APP_NAME` + `ICD_ERRORS_KEY`) and Sentry (org `internet-creation-ltd`, project
+`better-connected-casual`, EU region), both from `instrumentation.ts` → `onRequestError`. Sentry
+setup: `sentry.shared.ts` (DSN, live/preview only, no personal data, errors only),
+`sentry.server.config.ts`, `sentry.edge.config.ts`, `instrumentation-client.ts`, and
+`withSentryConfig` in `next.config.mjs`. Keep `https://o4511336114290688.ingest.de.sentry.io` in the
+CSP `connect` list. `SENTRY_AUTH_TOKEN` in Vercel enables source-map upload (readable stack traces);
+without it the build still works. Every page here is a raw-HTML route handler, so the browser half
+of Sentry doesn't load on them; only server/edge errors are caught today.
+
 ## Current status
 - ✅ Display: faithful Oxygen pages, emails revealed, A–Z directory filter, marquee, carousels.
 - ✅ Auth gate, live-sync, `noindex`, served on `casual.betterconnected.me`.
